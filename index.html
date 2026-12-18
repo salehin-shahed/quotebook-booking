@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuoteBook — Instant Booking &amp; Quote Calculator for Local Services</title>
+<meta name="description" content="A free, instant booking and quote calculator widget for cleaning, plumbing, salon and home-service businesses. Pick a service, see the price, book a slot — no phone tag.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#"><span class="brand-mark">Q</span> QuoteBook</a>
+  <nav class="topnav">
+    <a href="#book">Book</a>
+    <a href="#how">How it works</a>
+    <a href="#my-bookings">My bookings <span id="bookingCount" class="badge" hidden>0</span></a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <p class="eyebrow">For cleaning · plumbing · salon · home services</p>
+    <h1>Your price, your time slot —<br><span class="accent">booked in under a minute.</span></h1>
+    <p class="hero-sub">No “call for a quote”. Choose a service, see an honest itemised price
+    update live, pick a real available slot, and get a booking reference instantly.</p>
+    <div class="hero-stats">
+      <div><strong>4</strong><span>service trades</span></div>
+      <div><strong>12</strong><span>bookable services</span></div>
+      <div><strong>14 days</strong><span>live availability</span></div>
+      <div><strong>£0</strong><span>to try this demo</span></div>
+    </div>
+  </section>
+
+  <section id="book" class="layout">
+    <div class="panel builder">
+      <div class="steps" aria-label="Booking progress">
+        <span class="step is-active" data-step-dot="1">1 · Service</span>
+        <span class="step" data-step-dot="2">2 · Details</span>
+        <span class="step" data-step-dot="3">3 · Date &amp; time</span>
+        <span class="step" data-step-dot="4">4 · Your details</span>
+      </div>
+
+      <h2><span class="step-no">1</span> What do you need?</h2>
+      <div id="tradeTabs" class="trade-tabs" role="tablist" aria-label="Trade"></div>
+      <div id="serviceGrid" class="service-grid"></div>
+
+      <h2><span class="step-no">2</span> Size &amp; extras</h2>
+      <div class="field">
+        <label for="sizeSelect" id="sizeLabel">Property size</label>
+        <select id="sizeSelect"></select>
+      </div>
+      <div class="field">
+        <label>Optional extras</label>
+        <div id="extrasList" class="extras"></div>
+      </div>
+      <div class="field">
+        <label for="frequencySelect">How often?</label>
+        <select id="frequencySelect">
+          <option value="once">One-off visit</option>
+          <option value="weekly">Weekly — save 15%</option>
+          <option value="fortnightly">Every 2 weeks — save 10%</option>
+          <option value="monthly">Monthly — save 5%</option>
+        </select>
+      </div>
+
+      <h2><span class="step-no">3</span> Pick a date &amp; time</h2>
+      <div id="dateStrip" class="date-strip" aria-label="Choose a date"></div>
+      <div id="slotGrid" class="slot-grid" aria-label="Choose a time"></div>
+      <p id="slotHint" class="hint">Greyed-out slots are already booked. Availability updates per service.</p>
+
+      <h2><span class="step-no">4</span> Your details</h2>
+      <form id="detailsForm" novalidate>
+        <div class="form-grid">
+          <div class="field">
+            <label for="customerName">Full name *</label>
+            <input id="customerName" name="name" type="text" autocomplete="name" placeholder="e.g. Sarah Mitchell">
+            <p class="error" data-error-for="customerName" hidden>Please enter your name.</p>
+          </div>
+          <div class="field">
+            <label for="customerPhone">Phone *</label>
+            <input id="customerPhone" name="phone" type="tel" autocomplete="tel" placeholder="e.g. 07700 900123">
+            <p class="error" data-error-for="customerPhone" hidden>Please enter a valid phone number (at least 7 digits).</p>
+          </div>
+          <div class="field">
+            <label for="customerEmail">Email</label>
+            <input id="customerEmail" name="email" type="email" autocomplete="email" placeholder="you@example.com">
+            <p class="error" data-error-for="customerEmail" hidden>That email does not look right.</p>
+          </div>
+          <div class="field">
+            <label for="customerPostcode">Postcode / ZIP *</label>
+            <input id="customerPostcode" name="postcode" type="text" autocomplete="postal-code" placeholder="e.g. SW1A 1AA">
+            <p class="error" data-error-for="customerPostcode" hidden>Please enter your postcode.</p>
+          </div>
+          <div class="field field-wide">
+            <label for="customerNotes">Anything we should know?</label>
+            <textarea id="customerNotes" rows="3" placeholder="Parking, pets, access notes, the exact problem…"></textarea>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <aside class="panel summary" aria-live="polite">
+      <h2>Your quote</h2>
+      <p id="summaryService" class="summary-service">Choose a service to begin</p>
+      <p id="summaryWhen" class="summary-when">No date or time selected yet</p>
+      <dl id="priceLines" class="price-lines"></dl>
+      <div class="total-row">
+        <span>Total <small id="totalNote">per visit</small></span>
+        <strong id="totalPrice">£0</strong>
+      </div>
+      <p class="deposit" id="depositLine">Pay nothing today — a 20% deposit secures the slot once confirmed.</p>
+      <p class="duration" id="durationLine"></p>
+      <button id="confirmBtn" class="btn-primary" type="button">Confirm booking</button>
+      <p id="confirmHint" class="hint">Pick a service, a date and a time, then add your name, phone and postcode.</p>
+      <div class="trust">
+        <p>✓ Itemised price — no hidden fees</p>
+        <p>✓ Free cancellation up to 24 hours before</p>
+        <p>✓ Booking reference issued instantly</p>
+      </div>
+    </aside>
+  </section>
+
+  <section id="confirmation" class="panel confirmation" hidden>
+    <p class="eyebrow">Booking confirmed</p>
+    <h2>Thank you — you are booked in.</h2>
+    <p>Your booking reference is <strong id="confRef" class="ref"></strong></p>
+    <div id="confDetails" class="conf-details"></div>
+    <div class="conf-actions">
+      <button id="copyMessageBtn" class="btn-secondary" type="button">Copy WhatsApp-ready message</button>
+      <button id="bookAnotherBtn" class="btn-secondary" type="button">Book another service</button>
+    </div>
+    <p id="copyFeedback" class="hint" role="status"></p>
+  </section>
+
+  <section id="my-bookings" class="panel bookings">
+    <h2>My bookings</h2>
+    <p class="hint">Saved in this browser only (localStorage). Cancelling frees the slot again.</p>
+    <div id="bookingsList"></div>
+    <p id="bookingsEmpty" class="empty">No bookings yet — your confirmed bookings will appear here.</p>
+  </section>
+
+  <section id="how" class="how">
+    <h2>How it works</h2>
+    <div class="how-grid">
+      <article><h3>1. Instant quote</h3><p>Base price × property size, plus extras, minus a recurring-visit discount. Every line is shown — customers trust a price they can see being built.</p></article>
+      <article><h3>2. Real availability</h3><p>A 14-day calendar with per-service time slots. Booked slots grey out, and your own bookings block the slot for everyone else on this device.</p></article>
+      <article><h3>3. Ready to send</h3><p>On confirmation you get a reference and a ready-to-paste WhatsApp message with the full summary — exactly what a small business needs to close the job.</p></article>
+    </div>
+    <p class="demo-note">Demo data: services, prices and pre-booked slots are realistic samples for a fictional
+    local-services business. A live version connects the same front end to the business’s real diary,
+    payments and notifications.</p>
+  </section>
+</main>
+
+<footer>
+  <p>QuoteBook — built by <a href="https://github.com/salehin-shahed">Salehin Shahed</a>,
+  Founder &amp; CEO of FlowCraft Agency. Pure HTML, CSS &amp; JavaScript — no framework, no server.</p>
+</footer>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
